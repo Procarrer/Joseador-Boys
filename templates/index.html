@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>ProCareer — Simulador de Carrera</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/static/css/style.css"/>
+</head>
+<body>
+
+<!-- ══ PANTALLA INICIO ════════════════════════════════════════ -->
+<div id="s-start" class="screen on">
+  <div class="start-field"><div class="field-circle"></div><div class="field-lines"></div></div>
+  <div class="start-wrap">
+    <div class="brand">
+      <div class="brand-tag">SIMULADOR DE CARRERA FUTBOLÍSTICA</div>
+      <h1 class="brand-title">PRO<span>CAREER</span></h1>
+      <p class="brand-sub">Cada decisión define tu legado.</p>
+    </div>
+    <div class="create-card">
+      <div class="create-section">
+        <label class="lbl">NOMBRE DEL JUGADOR <span class="required">*</span></label>
+        <input id="inp-name" type="text" placeholder="Tu nombre..." maxlength="20" autocomplete="off"/>
+        <span id="name-error" class="field-error hidden">El nombre es obligatorio</span>
+      </div>
+      <div class="create-section">
+        <label class="lbl">NACIONALIDAD</label>
+        <select id="sel-nationality"></select>
+      </div>
+      <div class="create-section">
+        <label class="lbl">POSICIÓN</label>
+        <div class="pos-grid" id="pos-grid"></div>
+      </div>
+      <button id="btn-start" class="btn-go">COMENZAR CARRERA →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PANTALLA JUEGO ═════════════════════════════════════════ -->
+<div id="s-game" class="screen">
+
+  <!-- Notificaciones -->
+  <div id="notif-bar" class="notif-bar hidden"></div>
+
+  <!-- BLOQUEO overlay -->
+  <div id="block-overlay" class="block-overlay hidden">
+    <div class="block-card">
+      <div class="block-icon" id="block-icon">⛔</div>
+      <p id="block-msg"></p>
+      <button class="btn-small" onclick="closeBlock()">Entendido</button>
+    </div>
+  </div>
+
+  <!-- EVENTO especial overlay -->
+  <div id="event-overlay" class="event-overlay hidden">
+    <div class="event-card">
+      <div class="ev-head">
+        <span id="ev-ov-icon"></span>
+        <span id="ev-ov-title"></span>
+      </div>
+      <p id="ev-ov-text"></p>
+      <div id="ev-choices" class="ev-choices"></div>
+    </div>
+  </div>
+
+  <!-- HEADER jugador -->
+  <header class="hdr">
+    <div class="hdr-left">
+      <div class="player-av" id="hdr-av">?</div>
+      <div>
+        <div class="hdr-name"><span id="hdr-flag"></span> <span id="hdr-name">—</span></div>
+        <div class="hdr-meta">
+          <span id="hdr-pos"></span>
+          <span class="dot">·</span>
+          <span id="hdr-club"></span>
+          <span class="dot">·</span>
+          <span id="hdr-league"></span>
+          <span class="dot">·</span>
+          <span id="hdr-age"></span>
+        </div>
+        <div class="hdr-season">T<span id="hdr-season">1</span> · Jornada <span id="hdr-jornada">1</span>/38 · Día <span id="hdr-day">1</span></div>
+      </div>
+    </div>
+    <div class="hdr-bars" id="hdr-bars"></div>
+    <div class="hdr-money"><span id="hdr-money">$0</span><span class="salary-info" id="hdr-salary"></span></div>
+  </header>
+
+  <!-- CARRERA strip -->
+  <div class="career-strip" id="career-strip"></div>
+
+  <!-- CUERPO 3 columnas -->
+  <div class="game-body">
+
+    <!-- Col izq: acciones -->
+    <aside class="col-actions">
+      <div class="col-head">
+        <span class="col-title">ACCIONES</span>
+        <div class="cat-tabs" id="cat-tabs"></div>
+      </div>
+      <div id="actions-list" class="actions-scroll"></div>
+    </aside>
+
+    <!-- Col centro: evento + historial -->
+    <main class="col-main">
+      <!-- Partido obligatorio banner -->
+      <div id="match-banner" class="match-banner hidden">
+        <span>🏟️</span>
+        <span id="match-banner-text">¡Hay partido hoy! Necesitás jugar antes de hacer otra cosa.</span>
+        <button class="btn-match-now" onclick="doAction('jugar_partido')">Jugar ahora</button>
+      </div>
+      <!-- Bloqueo banner -->
+      <div id="block-banner" class="block-banner hidden">
+        <span id="block-banner-text"></span>
+      </div>
+
+      <div id="event-box" class="event-box">
+        <div class="ev-empty">
+          <div class="ev-ball">⚽</div>
+          <p>Elegí una acción para comenzar tu semana.</p>
+          <p class="ev-tip">Recordá: si te quedás sin energía o el estrés llega al máximo, no podrás hacer nada.</p>
+        </div>
+      </div>
+
+      <div class="history-wrap">
+        <div class="col-title-sm">HISTORIAL</div>
+        <div id="history-list" class="history-list"></div>
+      </div>
+    </main>
+
+    <!-- Col der: stats -->
+    <aside class="col-stats">
+      <div class="col-title">STATS</div>
+
+      <!-- Física -->
+      <div class="stat-section">
+        <div class="stat-sec-title">FÍSICO</div>
+        <div id="stats-fisico"></div>
+      </div>
+      <!-- Atributos -->
+      <div class="stat-section">
+        <div class="stat-sec-title">ATRIBUTOS</div>
+        <div id="stats-attrs"></div>
+      </div>
+      <!-- Vida -->
+      <div class="stat-section">
+        <div class="stat-sec-title">VIDA</div>
+        <div id="stats-vida"></div>
+      </div>
+      <!-- Pareja -->
+      <div id="partner-box" class="partner-box hidden">
+        <div class="pb-head">❤️ <span id="pb-name"></span></div>
+        <div class="pb-bar-wrap"><div class="pb-bar" id="pb-bar"></div></div>
+        <div class="pb-labels"><span>Felicidad pareja</span><span id="pb-val"></span></div>
+      </div>
+      <!-- Selección -->
+      <div id="seleccion-box" class="seleccion-box hidden">
+        <div>🌍 <strong id="sel-team"></strong></div>
+        <div class="sel-stats" id="sel-stats"></div>
+      </div>
+      <!-- Casino -->
+      <div id="casino-box" class="casino-box hidden">
+        <div>🎰 Visitas: <strong id="cas-visits">0</strong></div>
+        <div id="cas-debt-line" class="cas-debt hidden">💸 Deuda: <strong id="cas-debt"></strong></div>
+        <div id="cas-banned" class="cas-banned hidden">⛔ Bloqueado del casino</div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- ══ GAME OVER ════════════════════════════════════════════ -->
+<div id="overlay-go" class="go-overlay hidden">
+  <div class="go-card">
+    <div class="go-icon">🏆</div>
+    <h2 class="go-title">FIN DE CARRERA</h2>
+    <p id="go-msg" class="go-msg"></p>
+    <div id="go-stats" class="go-stats"></div>
+    <button id="btn-restart" class="btn-go" style="width:100%">NUEVA CARRERA</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="toast"></div>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>
